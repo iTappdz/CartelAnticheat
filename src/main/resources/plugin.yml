@@ -1,0 +1,33 @@
+name: CartelAntiCheat
+version: '${project.version}'
+main: net.itappdz.cartelanticheat.CartelAntiCheat
+api-version: '1.21'
+author: iTappdz
+description: Custom anticheat for CartelSMP - detects Killaura, Reach, Velocity, Fly, AutoClicker, X-Ray and more.
+website: https://discord.gg/hH6xB8EH4U
+folia-supported: false
+
+commands:
+  cartelanticheat:
+    description: Main command for CartelAntiCheat
+    aliases: [cac, cheat]
+    permission: cartelanticheat.command
+    usage: /<command> [reload|alerts|vl|exempt|version]
+
+permissions:
+  cartelanticheat.*:
+    description: Grants all CartelAntiCheat permissions
+    default: op
+    children:
+      cartelanticheat.command: true
+      cartelanticheat.alerts: true
+      cartelanticheat.bypass: true
+  cartelanticheat.command:
+    description: Allows usage of the /cartelanticheat command
+    default: op
+  cartelanticheat.alerts:
+    description: Receive real-time staff alerts when a player is flagged
+    default: op
+  cartelanticheat.bypass:
+    description: Bypasses all anticheat checks
+    default: false

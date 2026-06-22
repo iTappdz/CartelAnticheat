@@ -1,0 +1,191 @@
+# =========================================================
+#  CartelAntiCheat - Configuration
+#  Server: CartelSMP | Author: iTappdz
+# =========================================================
+
+prefix: "&c[CartelAntiCheat] &7"
+
+# Discord invite shown to banned players and used in alerts
+discord-link: "https://discord.gg/hH6xB8EH4U"
+
+# -------------------------------------------------------
+# Discord Webhook for ban/kick logging (staff log channel)
+# Leave empty to disable
+# -------------------------------------------------------
+webhook:
+  enabled: true
+  url: "https://discord.com/api/webhooks/1518159983403991123/dE4F9IhpztnBttvG9oL9sJIl1aNb7Uci0T25IfMCd6rLz5elFUCITUaBsCaW3AIaqvRt"
+  embed-color: "16711680" # red, decimal value of #FF0000
+
+# -------------------------------------------------------
+# Punishment behavior
+# -------------------------------------------------------
+punishment:
+  # If true, a single confirmed violation above the ban-vl threshold results in an instant ban.
+  instant-ban-on-confirm: true
+  # Ban duration in days. Set to -1 for permanent.
+  ban-duration-days: -1
+  ban-message: |
+    &c&lCartelSMP - Anticheat Ban
+    &7
+    &fYou have been banned by &cCartelAntiCheat&f for using unfair advantages (cheat client / disallowed modifications).
+    &7
+    &fIf you believe this is a mistake, join our Discord and open a ban appeal ticket:
+    &b{discord}
+    &7
+    &7Ban ID: &f{banid}
+
+  kick-message: |
+    &c&lCartelSMP - Anticheat
+    &7
+    &fYou were kicked: &c{reason}
+    &7
+    &fJoining with disallowed client modifications is not permitted.
+    &fDiscord: &b{discord}
+
+# -------------------------------------------------------
+# Client brand / mod handshake check
+# Detects known cheat client brands sent during the
+# minecraft:brand plugin channel handshake.
+# This is the only reliable way to directly fingerprint
+# a client; everything else below is behavior-based.
+# -------------------------------------------------------
+client-brand-check:
+  enabled: true
+  action: BAN # BAN or KICK
+  blocked-brands:
+    - "wurst"
+    - "impact"
+    - "meteor"
+    - "future"
+    - "aristois"
+    - "sigma"
+    - "rusherhack"
+    - "novoline"
+    - "wolfram"
+    - "liquidbounce"
+    - "salhack"
+    - "kami"
+    - "inertia"
+    - "wibex"
+    - "vape"
+    - "baritone" # legitimate pathfinding mods often present this brand unmodified
+
+# -------------------------------------------------------
+# Individual checks
+# vl-threshold = violation level at which the configured action triggers
+# decay = how many seconds of clean play before VL decreases by 1
+# -------------------------------------------------------
+checks:
+
+  killaura:
+    enabled: true
+    vl-threshold: 8
+    decay-seconds: 12
+    action: BAN
+    # max angle change (degrees) considered humanly possible between two attacks within 100ms
+    max-snap-angle: 70
+    # detects attacking multiple entities with near-simultaneous, perfectly-aligned hits
+    multi-aura-enabled: true
+
+  reach:
+    enabled: true
+    vl-threshold: 6
+    decay-seconds: 10
+    action: BAN
+    max-distance: 3.1   # vanilla survival max is ~3.0 blocks
+
+  autoclicker:
+    enabled: true
+    vl-threshold: 10
+    decay-seconds: 15
+    action: BAN
+    max-cps: 20
+    # flags suspiciously low variance in click timing (a hallmark of macros/autoclickers)
+    timing-variance-check: true
+    min-std-deviation-ms: 8.0
+
+  velocity:
+    enabled: true
+    vl-threshold: 6
+    decay-seconds: 10
+    action: BAN
+    # how much knockback reduction (0.0 - 1.0) is allowed before flagging
+    tolerance: 0.35
+
+  fly:
+    enabled: true
+    vl-threshold: 8
+    decay-seconds: 10
+    action: BAN
+    max-vertical-no-gravity-ticks: 10
+
+  speed:
+    enabled: true
+    vl-threshold: 8
+    decay-seconds: 10
+    action: BAN
+    tolerance-multiplier: 1.18 # allowed % above max calculated legit speed
+
+  triggerbot:
+    enabled: true
+    vl-threshold: 10
+    decay-seconds: 15
+    action: BAN
+    # flags inhumanly fast reaction (attack right as crosshair lands on target) repeated consistently
+    max-reaction-ms: 40
+
+  xray:
+    enabled: true
+    vl-threshold: 5
+    decay-seconds: 0 # x-ray VL does not decay, it's a long-term pattern
+    action: BAN
+    # ratio of valuable ores mined vs. total blocks mined required to flag
+    min-blocks-mined-sample: 40
+    valuable-ore-ratio-threshold: 0.55
+    # flags direct tunneling straight to ore without exploration
+    straight-line-tunneling-check: true
+
+  freecam-noclip:
+    enabled: true
+    vl-threshold: 5
+    decay-seconds: 10
+    action: BAN
+    # detects movement/position packets sent while player should be frozen
+    # (e.g. during a server-side freeze check) or moving through solid blocks
+    noclip-check: true
+
+  baritone-unauthorized:
+    enabled: true
+    vl-threshold: 6
+    decay-seconds: 20
+    action: BAN
+    # flags long, perfectly optimized pathfinding movement (node-locked diagonal
+    # movement, perfect jump timing over many blocks) typical of pathfinding bots
+    min-consecutive-perfect-nodes: 25
+
+  esp-related:
+    enabled: true
+    # ESP itself cannot be detected server-side (pure client rendering).
+    # This check instead flags the strong behavioral correlate: players
+    # consistently turning toward/tracking entities that are not in their
+    # line of sight and not previously visible (e.g. through walls).
+    vl-threshold: 8
+    decay-seconds: 15
+    action: BAN
+
+# -------------------------------------------------------
+# Staff alerts (requires cartelanticheat.alerts permission)
+# -------------------------------------------------------
+alerts:
+  enabled: true
+  # send an alert every time VL increases, not only on punishment
+  alert-on-flag: true
+  format: "&c[CAC] &f{player} &7failed &c{check} &7(x{vl}) &8- &7{info}"
+
+# -------------------------------------------------------
+# General
+# -------------------------------------------------------
+general:
+  log-to-console: true
+  exempt-permission: "cartelanticheat.bypass"
